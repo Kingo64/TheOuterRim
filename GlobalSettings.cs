@@ -1,9 +1,9 @@
-﻿using ThunderRoad;
+﻿using IngameDebugConsole;
+using System.Collections.Generic;
+using System.Reflection;
+using ThunderRoad;
 using UnityEngine;
 using UnityEngine.SceneManagement;
-using System.Collections.Generic;
-using IngameDebugConsole;
-using System.Reflection;
 
 namespace TOR {
     public class GlobalSettings : ThunderScript {
@@ -67,6 +67,17 @@ namespace TOR {
         public static ModOptionString[] OptionsFuncButton = {
             new ModOptionString("Submit", "Submit")
         };
+
+        public static ModOptionInt[] OptionsIntHundred() {
+            // 0.0, 0.25, 0.5, 0.75 etc
+            int length = 101;
+
+            ModOptionInt[] options = new ModOptionInt[length];
+            for (int i = 0; i < options.Length; i++) {
+                options[i] = new ModOptionInt(i.ToString(), i);
+            }
+            return options;
+        }
 
         public static ModOptionInt[] OptionsResolution = {
             new ModOptionInt("64", 64),
@@ -208,6 +219,30 @@ namespace TOR {
         }
         public static float _lightsaberDamage = 1f;
 
+        [ModOption(name: "Easy Dismemberment", tooltip: "Lightsaber blades slice through enemies like butter. (Default: False)", category = "Lightsabers", defaultValueIndex = 0)]
+        public static bool LightsaberEasyDismemberment {
+            get => _lightsaberEasyDismemberment;
+            set {
+                _lightsaberEasyDismemberment = value;
+                var velocity = value ? 0f : 6f;
+                var damagerData = Catalog.GetData<DamagerData>("LightsaberSlash", true);
+                var damagerModifierData = value ? ItemLightsaber.LightsaberSlashSpinning.damageModifierData : Catalog.GetData<DamageModifierData>("LightsaberSlash", true);
+                damagerData.damageModifierId = value ? "LightsaberSlashSpinning" : "LightsaberSlash";
+                damagerData.damageModifierData = damagerModifierData;
+                damagerData.dismembermentMinVelocity = velocity;
+                damagerData.OnCatalogRefresh();
+
+                foreach (var lightsaber in ItemLightsaber.all) {
+                    foreach (var blade in lightsaber.blades) {
+                        blade.damagerSlash.data.damageModifierId = value ? "LightsaberSlashSpinning" : "LightsaberSlash";
+                        blade.damagerSlash.data.damageModifierData = damagerModifierData;
+                        blade.damagerSlash.data.dismembermentMinVelocity = velocity;
+                    }
+                }
+            }
+        }
+        public static bool _lightsaberEasyDismemberment = false;
+
         [ModOption(name: "Saber Throwing", tooltip: "Lightsabers are able to be thrown and recalled. (Default: True)", category = "Lightsabers", defaultValueIndex = 1)]
         public static bool SaberThrowable = true;
 
@@ -300,7 +335,6 @@ namespace TOR {
         }
 
         void RunPrechecks() {
-            if (!GameManager.options.postProcessing) Utils.LogWarning("Post-processing is currently disabled! Lightsabers will not render correctly unless it is turned on.");
             if (!GameManager.options.bloomEnabled) Utils.LogWarning("Bloom is currently disabled! Lightsabers will not render correctly unless it is turned on.");
             if (GameManager.options.bloomIntensity <= 0.05f) Utils.LogWarning("Bloom is currently set to a very low intensity. Lightsabers may not look correct as they are tuned for default game settings.");
         }

@@ -17,6 +17,7 @@ namespace TOR {
     public class ItemLightsaber : ThunderBehaviour {
         public override ManagedLoops EnabledManagedLoops => ManagedLoops.Update | ManagedLoops.FixedUpdate;
 
+        public static DamagerData LightsaberSlashSpinning = Catalog.GetData<DamagerData>("LightsaberSlashSpinning"); 
         public static List<ItemLightsaber> all = new List<ItemLightsaber>();
         protected Item item;
         public ItemModuleLightsaber module;
@@ -249,9 +250,16 @@ namespace TOR {
             if (isHelicoptering) {
                 destabiliseGrabbedCoroutine = StartCoroutine(DestabliseGrabbedCoroutine());
                 unpenetrateCoroutine = StartCoroutine(UnpenetrateCoroutine());
+                foreach (var blade in blades) {
+                    blade.originalSlashDamagerData = blade.damagerSlash.data;
+                    blade.damagerSlash.data = LightsaberSlashSpinning;
+                }
             } else {
                 StopCoroutine(destabiliseGrabbedCoroutine);
                 StopCoroutine(unpenetrateCoroutine);
+                foreach (var blade in blades) {
+                    blade.damagerSlash.data = blade.originalSlashDamagerData;
+                }
             }
         }
 
@@ -427,7 +435,7 @@ namespace TOR {
             telekinesis = null;
             ResetCollisions();
 
-            if (!item.IsHanded()) deactivateOnDropTime = GlobalSettings.SaberDeactivateOnDropDelay;
+            if (!item.IsHanded()) deactivateOnDropTime = Mathf.Max(GlobalSettings.SaberDeactivateOnDropDelay, 0.01f);
         }
 
         public void OnHeldAction(RagdollHand interactor, Handle handle, Interactable.Action action) {
@@ -722,6 +730,7 @@ namespace TOR {
         public float ignitionDuration;
         public bool isActive;
         public bool isUnstable;
+        public DamagerData originalSlashDamagerData;
         float originalWhooshMaxVel;
         float originalWhooshMinVel;
         Vector3 originalSaberBodyTransLocalScale;

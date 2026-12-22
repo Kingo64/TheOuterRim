@@ -45,7 +45,7 @@ namespace TOR {
 
         public float drag;
         public float colliderScale = 1f;
-        public string[] deflectionMaterials = { "Lightsaber", "Blaster" };
+        public string[] deflectionMaterials = { "Lightsaber", "Blaster", "AstariumPlate" };
         public float despawnTime = 3f;
         public bool lockRotation;
         public bool useGravity;

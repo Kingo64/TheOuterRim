@@ -128,11 +128,15 @@ namespace TOR {
             bool bounced = false;
             if (ricochets != 0) {
                 bounced = (Vector3.Angle(body.velocity, -collisionInstance.contactNormal) - 90) < module.ricochetMaxAngle;
+                if (bounced) item.Throw(1f, Item.FlyDetection.Forced);
                 ricochets--;
             }
+
+            var forceDeflect = collisionInstance.damageStruct.materialModifier?.forceDeflect ?? false;
+
             if (!bounced) {
                 Collider collider = collisionInstance.targetCollider;
-                if (!module.deflectionMaterials.Any(material => collider.material.name == material + " (Instance)")) {
+                if (!module.deflectionMaterials.Any(material => collider.material.name == material + " (Instance)") && !forceDeflect) {
                     body.velocity = new Vector3(0, 0, 0);
                     markForDeletion = true;
                 }

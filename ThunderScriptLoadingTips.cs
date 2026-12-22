@@ -24,7 +24,9 @@ namespace TOR {
             "Most blasters have the ability to switch into a Stun mode by holding the Alt Use button whilst holding by the grip.",
             "Automatic blasters can often be switched to burst or single fire by tapping the Alt Use button whilst holding the grip.",
             "Zoom levels on blaster scopes can be adjusted by tapping the Alt Use button whilst holding the scope.",
-            "The electro-bayonet on the Amban Rifle may be activated by tapping the Alt Use button whilst holding the foregrip."
+            "The electro-bayonet on the Amban Rifle may be activated by tapping the Alt Use button whilst holding the foregrip.",
+            "Stun batons can be activated by tapping the Alt Use button.",
+            "Blasters and Lightsabers are ineffective against the Madlu Astarium Plate armor. Find another way to defeat your enemies."
         };
 
         public override void ScriptLoaded(ModManager.ModData modData) {
